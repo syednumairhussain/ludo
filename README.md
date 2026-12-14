@@ -30,18 +30,20 @@ ludo/
 | Admin console (stats, users, bans, games, reports, settings) | Implemented |
 | PostgreSQL migrations and admin/seed scripts | Implemented |
 | Flutter app source: 20 screens, 4p/6p boards, offline + online play | Written and statically reviewed |
-| Android/iOS release builds (APK/AAB/IPA) | **Not built in this environment** — see below |
+| Android release APK | **Built by GitHub Actions** (debug-signed, `ludo-apk` artifact) |
+| AAB / iOS IPA | **Not built** — needs a Play signing key / macOS + Xcode |
 
 **52 backend tests pass** (`npx vitest run`) and TypeScript typechecks cleanly.
 
 ### Important limitation
 
 The Flutter/Dart SDK, Android SDK and Xcode are **not installed in the
-environment where this repository was authored**, so the mobile app could not
-be compiled, run on a device, or packaged into an APK/AAB/IPA here. The Dart
-source is complete and was checked by static review, but treat the first
-`flutter build` as part of your release checklist. The exact bootstrap steps
-are in [docs/deployment.md](docs/deployment.md#mobile-app-build).
+environment where this repository was authored**. The Android release APK is
+therefore built on GitHub Actions (`.github/workflows/flutter.yml`), which also
+runs `flutter analyze` and the 28 Dart engine tests. The APK has not been run on
+a physical device from here, and AAB/IPA builds still need your signing setup.
+The exact bootstrap steps are in
+[docs/deployment.md](docs/deployment.md#mobile-app-build).
 
 The backend tests run against an embedded PostgreSQL-compatible database
 (PGlite), not a hosted PostgreSQL server. The same migrations and queries are

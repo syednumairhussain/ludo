@@ -20,9 +20,11 @@ Last updated: 2026-12-14.
 | Design policy | Static scan found no gradients, gold, glow or box shadows in the Flutter source |
 | CI workflows | `.github/workflows/backend.yml` (typecheck + tests) and `.github/workflows/flutter.yml` (Android release APK artifact) |
 
-## Written but not compiled in this environment
+## Flutter app: compiled in CI, not run on a device
 
-The Flutter app (`app/`) is complete at the source level:
+The Flutter app (`app/`) is complete at the source level and now **compiles and packages** in
+GitHub Actions (release APK, debug-signed). The 28 Dart engine parity tests pass in CI too.
+What has not happened is running it on an emulator or physical device.
 
 - 20 screens: Splash, Welcome, Login, Signup, Guest, Dashboard, Mode Select,
   4P/6P Game, Play with AI, Online, Create Room, Join Room, Room Lobby,
@@ -36,23 +38,16 @@ The Flutter app (`app/`) is complete at the source level:
 - Light/dark themes using the fixed corporate palette.
 - Profile/history/leaderboard/settings/report-player integration with the API.
 
-**But the Flutter SDK, Dart SDK, Android SDK and Xcode were not available here.**
-The app has not been compiled, run on an emulator/device, analyzed by
-`flutter analyze`, or packaged. Do not treat the mobile build as done until you
-run the steps in [deployment.md](deployment.md#7-mobile-app-build).
-
-Expected first-run work after `flutter create .`:
-
-- resolve any analyzer findings from the generated platform setup;
-- confirm plugin versions resolve for your Flutter channel;
-- fix platform-specific issues (cleartext HTTP on Android, ATS on iOS);
-- run the manual QA checklist in [testing.md](testing.md).
+Still to check on a real device/emulator: layout on small screens, board tap
+targets, audio, reconnect behaviour and platform HTTP/ATS settings. Expect
+`flutter analyze` to list only deprecation infos (Flutter 3.50 deprecates
+`material.dart` and `withOpacity`).
 
 ## Not built
 
 | Item | Reason / next step |
 | --- | --- |
-| APK / AAB / IPA | No Flutter/Android/Xcode toolchain here. `.github/workflows/flutter.yml` builds a release APK on GitHub Actions (artifact `ludo-apk`) once the repo is pushed; locally use `flutter build apk/appbundle/ipa`. |
+| APK / AAB / IPA | The release APK is built by `.github/workflows/flutter.yml` on GitHub Actions and uploaded as the `ludo-apk` artifact (debug-signed). A Play-signed AAB needs your upload keystore; an IPA needs macOS + Xcode. Locally: `flutter build apk/appbundle/ipa`. |
 | App icons and splash images | Platform folders do not exist yet; add them after `flutter create .`. |
 | Store listing assets/screenshots | Requires a running build. |
 | Push notifications (FCM) | `FCM_*` env vars are reserved; no delivery code is wired. In-app notification records are created on game results and friend events, and the API exposes them, but there is no device push or notification inbox UI. |
