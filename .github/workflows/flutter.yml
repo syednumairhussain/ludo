@@ -1,0 +1,62 @@
+name: Flutter app (Android)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # The platform folders are generated, not committed. Generate them in a
+      # scratch project so the app's own pubspec.yaml and lib/ stay untouched.
+      - name: Generate Android platform shell
+        run: |
+          flutter create --platforms=android --org com.ludogame --project-name ludo _shell
+          cp -r _shell/android .
+          rm -rf _shell
+
+      - name: Apply app identity (com.ludogame.app, label Ludo)
+        run: |
+          grep -rl 'com.ludogame.ludo' android | xargs -r sed -i 's/com\.ludogame\.ludo/com.ludogame.app/g'
+          mkdir -p android/app/src/main/kotlin/com/ludogame/app
+          mv android/app/src/main/kotlin/com/ludogame/ludo/MainActivity.kt \
+             android/app/src/main/kotlin/com/ludogame/app/MainActivity.kt
+          rm -rf android/app/src/main/kotlin/com/ludogame/ludo
+          sed -i 's/android:label="ludo"/android:label="Ludo"/' android/app/src/main/AndroidManifest.xml
+          sed -i 's#<manifest xmlns:android="http://schemas.android.com/apk/res/android">#<manifest xmlns:android="http://schemas.android.com/apk/res/android">\n    <uses-permission android:name="android.permission.INTERNET" />#' android/app/src/main/AndroidManifest.xml
+
+      - run: flutter pub get
+
+      # Analyze and test report problems without blocking the APK artefact;
+      # the build itself fails on any real compile error.
+      - name: Analyze
+        run: flutter analyze
+        continue-on-error: true
+      - name: Test
+        run: flutter test
+        continue-on-error: true
+
+      - name: Build release APK
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ludo-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
