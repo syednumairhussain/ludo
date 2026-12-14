@@ -29,7 +29,7 @@ ludo/
 | Realtime rooms, private codes, matchmaking, bots, reconnect, resign | Implemented, 5 realtime tests |
 | Admin console (stats, users, bans, games, reports, settings) | Implemented |
 | PostgreSQL migrations and admin/seed scripts | Implemented |
-| Flutter app source: 20 screens, 4p/6p boards, offline + online play | Written and statically reviewed |
+| Flutter app source: 21 screens, 4p/6p boards, offline + online play | Compiled and tested in CI |
 | Android release APK | **Built by GitHub Actions** (debug-signed, `ludo-apk` artifact) |
 | AAB / iOS IPA | **Not built** — needs a Play signing key / macOS + Xcode |
 

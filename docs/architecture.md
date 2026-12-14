@@ -171,7 +171,7 @@ Migrations live in `backend/migrations/` and are applied exactly once by
 | Controllers | `game/game_controller.dart`, `local_game_controller.dart`, `online_game_controller.dart`, `room_controller.dart` | Shared UI contract over local and online sources |
 | Rendering | `boards/board_geometry.dart`, `boards/ludo_board.dart` | 15×15 grid for 4p; hex geometry for 6p; token animation and tap targets |
 | Widgets | `widgets/*` | Buttons, fields, cards, avatars, dice, loading states |
-| Screens | `screens/*` | 20 screens, listed in the README/status doc |
+| Screens | `screens/*` | 21 screens, listed in the README/status doc |
 
 `GameController` is the interface the game screen talks to. `LocalGameController`
 wraps the Dart engine and persists an in-progress offline game; it also records

@@ -26,7 +26,7 @@ The Flutter app (`app/`) is complete at the source level and now **compiles and 
 GitHub Actions (release APK, debug-signed). The 28 Dart engine parity tests pass in CI too.
 What has not happened is running it on an emulator or physical device.
 
-- 20 screens: Splash, Welcome, Login, Signup, Guest, Dashboard, Mode Select,
+- 21 screens: Splash, Welcome, Login, Signup, Guest, Dashboard, Mode Select,
   4P/6P Game, Play with AI, Online, Create Room, Join Room, Room Lobby,
   Profile, Leaderboard, History, Settings, Sound Settings, How to Play, About,
   Results.
@@ -50,8 +50,8 @@ targets, audio, reconnect behaviour and platform HTTP/ATS settings. Expect
 | APK / AAB / IPA | The release APK is built by `.github/workflows/flutter.yml` on GitHub Actions and uploaded as the `ludo-apk` artifact (debug-signed). A Play-signed AAB needs your upload keystore; an IPA needs macOS + Xcode. Locally: `flutter build apk/appbundle/ipa`. |
 | App icons and splash images | Platform folders do not exist yet; add them after `flutter create .`. |
 | Store listing assets/screenshots | Requires a running build. |
-| Push notifications (FCM) | `FCM_*` env vars are reserved; no delivery code is wired. In-app notification records are created on game results and friend events, and the API exposes them, but there is no device push or notification inbox UI. |
-| In-app friends screen | Friends REST API is complete and tested; the mobile UI does not expose a friends list/requests screen yet. |
+| Push notifications (FCM) | `FCM_*` env vars are reserved; no delivery code is wired. In-app notification records are created on game results and friend events, and the new Friends screen shows them. |
+| Friends UI | Done: `FriendsScreen` lists friends and pending requests, sends/accepts/declines/cancels requests, and shows the notification inbox. |
 | Real PostgreSQL run | Tests use PGlite. Run the API against PostgreSQL before launch. |
 | Horizontal scaling | Single-process room registry/AI timers; use Redis + Socket.IO adapter to scale out. |
 | Localisation | UI strings are English only; the `language` setting is stored but not used to translate. |
@@ -83,7 +83,7 @@ ludo/
 │  ├─ lib/game/             local/online controllers, room controller
 │  ├─ lib/boards/           geometry + painters for 4p and 6p
 │  ├─ lib/models/           user and room models
-│  ├─ lib/screens/          20 screens
+│  ├─ lib/screens/          21 screens
 │  ├─ lib/widgets/          shared UI
 │  ├─ assets/sounds/        generated WAV effects
 │  └─ pubspec.yaml
