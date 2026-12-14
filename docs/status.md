@@ -18,6 +18,7 @@ Last updated: 2026-12-14.
 | Migrations | Applied at boot and by `npm run migrate`; exercised by every integration test |
 | Sound assets | Generated WAV files present under `app/assets/sounds/` |
 | Design policy | Static scan found no gradients, gold, glow or box shadows in the Flutter source |
+| CI workflows | `.github/workflows/backend.yml` (typecheck + tests) and `.github/workflows/flutter.yml` (Android release APK artifact) |
 
 ## Written but not compiled in this environment
 
@@ -51,7 +52,7 @@ Expected first-run work after `flutter create .`:
 
 | Item | Reason / next step |
 | --- | --- |
-| APK / AAB / IPA | No Flutter/Android/Xcode toolchain here. Use `flutter build apk/appbundle/ipa`. |
+| APK / AAB / IPA | No Flutter/Android/Xcode toolchain here. `.github/workflows/flutter.yml` builds a release APK on GitHub Actions (artifact `ludo-apk`) once the repo is pushed; locally use `flutter build apk/appbundle/ipa`. |
 | App icons and splash images | Platform folders do not exist yet; add them after `flutter create .`. |
 | Store listing assets/screenshots | Requires a running build. |
 | Push notifications (FCM) | `FCM_*` env vars are reserved; no delivery code is wired. In-app notification records are created on game results and friend events, and the API exposes them, but there is no device push or notification inbox UI. |

@@ -90,14 +90,22 @@ flutter pub get
 flutter analyze
 ```
 
-`flutter analyze` is the meaningful static gate. The repository does not ship
-widget/unit tests, so `flutter test` reports "no tests found" until you add
-some. Recommended first additions:
+`flutter analyze` is the meaningful static gate. `app/test/engine_test.dart`
+contains engine parity tests mirroring the backend suite (board geometry,
+rolling, captures, safe squares, exact finish, rankings, 6-player games, AI
+legality, a full AI game). Run them with:
 
-- a unit test comparing the Dart engine against the same scenarios as
-  `backend/test/engine.test.ts`;
+```bash
+flutter test
+```
+
+They were written here but could not be executed without the Flutter SDK; the
+first CI run (see `.github/workflows/flutter.yml`) or local `flutter test` will
+confirm them. Recommended next additions:
+
 - a widget test that pumps `GameScreen` with a fixed `LocalGameState` and taps
-  the dice and a token.
+  the dice and a token;
+- golden tests for the 4-player and 6-player boards in light and dark themes.
 
 ## Manual QA checklist
 

@@ -306,6 +306,20 @@ flutter build ipa --release
 Every `--release` build needs a working backend URL and the platform signing
 setup above. The resulting artefacts are not produced in this repository.
 
+### 7.7 CI build
+
+`.github/workflows/flutter.yml` builds the release APK on GitHub Actions
+without any local SDK: it generates the Android shell in a scratch project,
+applies the `com.ludogame.app` identity and the `INTERNET` permission, runs
+`flutter analyze` and `flutter test` (non-blocking), builds the APK and uploads
+it as the `ludo-apk` artifact. `.github/workflows/backend.yml` runs the backend
+typecheck and test suite. Push the repository to GitHub to enable both, or run
+the same commands locally once the SDK is installed.
+
+Note: the CI APK is signed with the template's debug key, which is fine for
+sideloading and testing. Configure the upload keystore above before publishing
+to Play.
+
 ## 8. Release checklist
 
 - [ ] `JWT_SECRET` is long, random and not the development fallback.
