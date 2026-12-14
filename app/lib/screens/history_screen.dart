@@ -26,8 +26,14 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _local = context.read<AppState>().storage.readLocalHistory();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    final app = context.read<AppState>();
+    _local = app.storage.readLocalHistory();
+    if (app.isOfflineSession) {
+      _filter = 'offline';
+      _loading = false;
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    }
   }
 
   Future<void> _load({bool more = false}) async {
@@ -77,6 +83,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final offline = context.watch<AppState>().isOfflineSession;
     final items = _filter == 'online' ? _games : _local;
 
     return Scaffold(
@@ -87,7 +94,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             tooltip: 'Refresh',
             onPressed: () {
               _refreshLocal();
-              _load();
+              if (!offline) _load();
             },
             icon: const Icon(Icons.refresh),
           ),
@@ -96,21 +103,23 @@ class _HistoryScreenState extends State<HistoryScreen> {
       body: RefreshIndicator(
         onRefresh: () async {
           _refreshLocal();
-          await _load();
+          if (!offline) await _load();
         },
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
             Row(
               children: [
-                Expanded(
-                  child: _FilterButton(
-                    label: 'Online',
-                    selected: _filter == 'online',
-                    onTap: () => setState(() => _filter = 'online'),
+                if (!offline) ...[
+                  Expanded(
+                    child: _FilterButton(
+                      label: 'Online',
+                      selected: _filter == 'online',
+                      onTap: () => setState(() => _filter = 'online'),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 10),
+                  const SizedBox(width: 10),
+                ],
                 Expanded(
                   child: _FilterButton(
                     label: 'Offline',

@@ -184,6 +184,17 @@ class AppState extends ChangeNotifier {
   }
 
   Future<void> updateProfile({String? displayName, String? bio, String? avatar, String? country}) async {
+    if (isOfflineSession) {
+      user = user!.copyWith(
+        displayName: displayName,
+        bio: bio,
+        avatar: avatar,
+        country: country,
+      );
+      await storage.saveUser(user!.toJson());
+      notifyListeners();
+      return;
+    }
     final payload = await api.patch('/me', {
       if (displayName != null) 'displayName': displayName,
       if (bio != null) 'bio': bio,

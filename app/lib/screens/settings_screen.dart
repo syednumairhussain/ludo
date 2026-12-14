@@ -197,43 +197,45 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          SectionCard(
-            title: 'Connection',
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('Server', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                          const SizedBox(height: 2),
-                          Text(
-                            app.serverUrl,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurface.withOpacity(0.6),
+          if (!app.isOfflineSession) ...[
+            SectionCard(
+              title: 'Connection',
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Server', style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 2),
+                            Text(
+                              app.serverUrl,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelSmall?.copyWith(
+                                color: theme.colorScheme.onSurface.withOpacity(0.6),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    TextButton(onPressed: _editServer, child: const Text('Change')),
-                  ],
-                ),
-                Text(
-                  'Online play and account sync use this backend.',
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.5),
+                      TextButton(onPressed: _editServer, child: const Text('Change')),
+                    ],
                   ),
-                ),
-              ],
+                  Text(
+                    'Online play and account sync use this backend.',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: theme.colorScheme.onSurface.withOpacity(0.5),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          const SizedBox(height: 14),
+            const SizedBox(height: 14),
+          ],
           SectionCard(
             title: 'Help and information',
             child: Column(
@@ -271,16 +273,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 Text(
                   user == null
                       ? 'Not signed in'
-                      : user.isGuest
-                          ? 'Signed in as a guest'
-                          : 'Signed in as @${user.username}',
+                      : app.isOfflineSession
+                          ? 'Playing offline as ${user.displayName}'
+                          : user.isGuest
+                              ? 'Signed in as a guest'
+                              : 'Signed in as @${user.username}',
                   style: theme.textTheme.bodyMedium,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  user?.isGuest == true
-                      ? 'Guest progress is not saved to the leaderboard.'
-                      : 'Your profile, history and settings sync with the server.',
+                  app.isOfflineSession
+                      ? 'Matches, history and settings stay on this device.'
+                      : user?.isGuest == true
+                          ? 'Guest progress is not saved to the leaderboard.'
+                          : 'Your profile, history and settings sync with the server.',
                   style: theme.textTheme.labelSmall?.copyWith(
                     color: theme.colorScheme.onSurface.withOpacity(0.55),
                     height: 1.4,
@@ -288,7 +294,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 const SizedBox(height: 14),
                 AppButton(
-                  label: 'Sign out',
+                  label: app.isOfflineSession ? 'Exit to menu' : 'Sign out',
                   icon: Icons.logout,
                   secondary: true,
                   busy: _busy,
