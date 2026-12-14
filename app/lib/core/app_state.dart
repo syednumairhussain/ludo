@@ -70,6 +70,8 @@ class AppState extends ChangeNotifier {
   /// Validates the stored session. Falls back to the cached profile when the
   /// device is offline so the player is not signed out by a dropped network.
   Future<bool> restoreSession() async {
+    // A device-local identity never needs the network to come back.
+    if (isOfflineSession) return true;
     if (accessToken == null && refreshToken == null) return false;
     try {
       if (refreshToken != null) {
@@ -119,6 +121,30 @@ class AppState extends ChangeNotifier {
     });
     await _applySession(payload);
   }
+
+  /// Starts a device-local session that needs no server at all. Offline
+  /// matches (AI / pass-and-play) run on the built-in Dart rules engine.
+  Future<void> startOffline(String displayName) async {
+    final name = displayName.trim().isEmpty ? 'Guest' : displayName.trim();
+    _socket?.dispose();
+    _socket = null;
+    user = User(
+      id: 'local:${DateTime.now().millisecondsSinceEpoch}',
+      username: 'guest',
+      displayName: name,
+      isGuest: true,
+    );
+    accessToken = null;
+    refreshToken = null;
+    api.accessToken = null;
+    api.refreshToken = null;
+    await storage.clearTokens();
+    await storage.saveUser(user!.toJson());
+    notifyListeners();
+  }
+
+  /// True when the current identity exists only on this device.
+  bool get isOfflineSession => user?.id.startsWith('local:') ?? false;
 
   Future<void> _applySession(dynamic payload) async {
     if (payload is! Map) throw ApiException(0, 'BAD_RESPONSE', 'Unexpected server response');
@@ -177,7 +203,7 @@ class AppState extends ChangeNotifier {
     await storage.saveSettings(settings.toJson());
     _applyAudio();
     notifyListeners();
-    if (!sync || user == null) return;
+    if (!sync || user == null || isOfflineSession) return;
     try {
       final payload = await api.put('/me/settings', next.toJson());
       final map = payload['settings'];

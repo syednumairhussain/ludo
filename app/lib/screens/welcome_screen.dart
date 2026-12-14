@@ -50,29 +50,51 @@ class WelcomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 44),
                 AppButton(
-                  label: 'Sign in',
-                  icon: Icons.login_rounded,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppButton(
-                  label: 'Create account',
-                  secondary: true,
-                  icon: Icons.person_add_alt_1_outlined,
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const SignupScreen()),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                AppButton(
-                  label: 'Play as guest',
-                  secondary: true,
+                  label: 'Play now',
                   icon: Icons.sports_esports_outlined,
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const GuestScreen()),
                   ),
+                ),
+                const SizedBox(height: 22),
+                Row(
+                  children: [
+                    Expanded(child: Divider(color: theme.dividerColor)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      child: Text(
+                        'Online play',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurface.withOpacity(0.5),
+                        ),
+                      ),
+                    ),
+                    Expanded(child: Divider(color: theme.dividerColor)),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+                        ),
+                        icon: const Icon(Icons.login_rounded, size: 18),
+                        label: const Text('Sign in'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const SignupScreen()),
+                        ),
+                        icon: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                        label: const Text('Create account'),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 44),
                 Wrap(

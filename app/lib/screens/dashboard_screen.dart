@@ -38,7 +38,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _refresh() async {
     final app = context.read<AppState>();
-    if (!app.isSignedIn) return;
+    if (!app.isSignedIn || app.isOfflineSession) return;
     setState(() => _loading = true);
     try {
       await app.refreshProfile();

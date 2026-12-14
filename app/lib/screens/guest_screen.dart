@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../core/api_client.dart';
 import '../core/app_state.dart';
 import '../widgets/app_button.dart';
 import '../widgets/app_text_field.dart';
@@ -33,16 +32,14 @@ class _GuestScreenState extends State<GuestScreen> {
     });
     final app = context.read<AppState>();
     try {
-      await app.loginAsGuest(_name.text.trim());
+      await app.startOffline(_name.text);
       if (!mounted) return;
       Navigator.of(context).pushAndRemoveUntil(
         MaterialPageRoute<void>(builder: (_) => const DashboardScreen()),
         (route) => false,
       );
-    } on ApiException catch (error) {
-      setState(() => _error = error.message);
     } catch (_) {
-      setState(() => _error = 'Could not start a guest session');
+      setState(() => _error = 'Could not start the offline session');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -52,7 +49,7 @@ class _GuestScreenState extends State<GuestScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Play as guest')),
+      appBar: AppBar(title: const Text('Play offline')),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
@@ -62,7 +59,7 @@ class _GuestScreenState extends State<GuestScreen> {
               Text('Pick a name', style: theme.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
               const SizedBox(height: 6),
               Text(
-                'Guests can play every mode and join online rooms. Create an account later to keep your stats and appear on the leaderboard.',
+                'Play against the AI right away — no account and no internet needed. Sign in later for online rooms and leaderboards.',
                 style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurface.withOpacity(0.6)),
               ),
               const SizedBox(height: 24),
@@ -80,7 +77,7 @@ class _GuestScreenState extends State<GuestScreen> {
                 Text(_error!, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.error)),
               ],
               const SizedBox(height: 24),
-              AppButton(label: 'Continue', icon: Icons.arrow_forward_rounded, busy: _busy, onPressed: _continue),
+              AppButton(label: 'Start playing', icon: Icons.play_arrow_rounded, busy: _busy, onPressed: _continue),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.all(14),
@@ -96,7 +93,7 @@ class _GuestScreenState extends State<GuestScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Guest profiles are temporary. They cannot be recovered after the session ends.',
+                        'This session stays on this device. Online play, friends and leaderboards need an account and a reachable server.',
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: theme.colorScheme.onSurface.withOpacity(0.65),
                           height: 1.4,
