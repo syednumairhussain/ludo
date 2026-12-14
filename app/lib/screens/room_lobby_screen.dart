@@ -187,18 +187,20 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
             ),
         ],
       ),
-      body: room == null
-          ? (controller?.error != null
-              ? ErrorView(
-                  message: controller!.error!,
-                  onRetry: () => setState(() {
-                    _started = false;
-                    _navQueued = false;
-                    _boot(controller);
-                  }),
-                )
-              : const LoadingView(message: 'Setting up the room…'))
-          : ListView(
+      body: controller == null
+          ? const LoadingView(message: 'Setting up the room…')
+          : room == null
+              ? (controller.error != null
+                  ? ErrorView(
+                      message: controller.error!,
+                      onRetry: () => setState(() {
+                        _started = false;
+                        _navQueued = false;
+                        _boot(controller);
+                      }),
+                    )
+                  : const LoadingView(message: 'Setting up the room…'))
+              : ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
               children: [
                 SectionCard(
@@ -411,7 +413,7 @@ class _SeatTile extends StatelessWidget {
                         icon: const Icon(Icons.delete_outline, size: 17),
                       )
                     : seat!.ready
-                        ? const Icon(Icons.check_circle, size: 18, color: Colors.green)
+                        ? Icon(Icons.check_circle, size: 18, color: theme.colorScheme.primary)
                         : const Icon(Icons.schedule, size: 18),
               ),
             ),
