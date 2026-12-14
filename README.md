@@ -57,6 +57,21 @@ production launch if your hosting provider has different SQL behaviour.
 - Flutter 3.22+ with Dart 3.4+ (only needed for the mobile app)
 - PostgreSQL 14+ for production (or Docker)
 
+## Install the Android app
+
+Release builds are published on the GitHub releases page:
+
+<https://github.com/syednumairhussain/ludo/releases>
+
+1. On your phone, open the latest release and download `Ludo-1.0.0-release.apk`.
+2. Open the downloaded file.
+3. Allow "Install unknown apps" for your browser or file manager when Android asks.
+
+Or scan the install QR code: `dist/install-qr.png` (open `dist/install.html`
+to see it). The QR points at the latest APK asset, so it always installs the
+newest release. The APK is debug-signed for sideloading; a Play Store upload
+needs your own signing key.
+
 ## Quick start: backend
 
 ```bash
