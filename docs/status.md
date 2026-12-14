@@ -60,6 +60,9 @@ targets, audio, reconnect behaviour and platform HTTP/ATS settings. Expect
 
 ## Intentional design decisions
 
+- **Offline-first.** "Play now" starts a device-local session with no account and
+  no server; the Dart rules engine runs AI matches on the phone. Signing in is
+  only needed for online rooms, matchmaking, leaderboards and friends.
 - **Server authority.** Online clients never send dice values and never decide
   legality. `game:roll` and `game:move` carry only a game id and token index.
 - **AI fairness.** The AI calls `getLegalMoves` and scores those moves; it does

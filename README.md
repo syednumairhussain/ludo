@@ -72,6 +72,10 @@ to see it). The QR points at the latest APK asset, so it always installs the
 newest release. The APK is debug-signed for sideloading; a Play Store upload
 needs your own signing key.
 
+"Play now" works without any server: it starts a device-local session for
+offline AI matches. Sign in only for online rooms, matchmaking, leaderboards
+and friends, which need a running backend.
+
 ## Quick start: backend
 
 ```bash
