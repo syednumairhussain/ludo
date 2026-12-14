@@ -25,6 +25,15 @@ jobs:
           channel: stable
           cache: true
 
+      # Keep the debug signing key stable across runs. Without this, every CI
+      # build signs with a fresh key and Android refuses to install it over an
+      # earlier build of the same app id.
+      - name: Cache Android debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+
       # The platform folders are generated, not committed. Generate them in a
       # scratch project so the app's own pubspec.yaml and lib/ stay untouched.
       - name: Generate Android platform shell
