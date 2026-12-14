@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
+import '../core/app_state.dart';
 import '../engine/types.dart';
 import '../widgets/section_card.dart';
 import 'create_room_screen.dart';
@@ -16,6 +18,7 @@ class ModeSelectScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final offline = context.watch<AppState>().isOfflineSession;
     final title = mode == BoardMode.four ? '4 Player Classic' : '6 Player Hexagon';
     final description = mode == BoardMode.four
         ? 'A 52-square cross board for four players. Move all four tokens from your yard to the centre before the others.'
@@ -61,33 +64,61 @@ class ModeSelectScreen extends StatelessWidget {
               MaterialPageRoute<void>(builder: (_) => PlayWithAiScreen(initialMode: mode)),
             ),
           ),
-          const SizedBox(height: 10),
-          _Option(
-            icon: Icons.bolt_outlined,
-            title: 'Quick match',
-            subtitle: 'Join the online queue and get matched with other players.',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => OnlineScreen(initialMode: mode, autoMatch: true)),
+          if (!offline) ...[
+            const SizedBox(height: 10),
+            _Option(
+              icon: Icons.bolt_outlined,
+              title: 'Quick match',
+              subtitle: 'Join the online queue and get matched with other players.',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => OnlineScreen(initialMode: mode, autoMatch: true)),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          _Option(
-            icon: Icons.lock_outline,
-            title: 'Create a private room',
-            subtitle: 'Share a six-character code with friends, or fill empty seats with bots.',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => CreateRoomScreen(initialMode: mode)),
+            const SizedBox(height: 10),
+            _Option(
+              icon: Icons.lock_outline,
+              title: 'Create a private room',
+              subtitle: 'Share a six-character code with friends, or fill empty seats with bots.',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => CreateRoomScreen(initialMode: mode)),
+              ),
             ),
-          ),
-          const SizedBox(height: 10),
-          _Option(
-            icon: Icons.key_outlined,
-            title: 'Join with a code',
-            subtitle: 'Enter the code a host shared with you.',
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const JoinRoomScreen()),
+            const SizedBox(height: 10),
+            _Option(
+              icon: Icons.key_outlined,
+              title: 'Join with a code',
+              subtitle: 'Enter the code a host shared with you.',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const JoinRoomScreen()),
+              ),
             ),
-          ),
+          ] else ...[
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.surface,
+                borderRadius: BorderRadius.circular(10),
+                border: Border.all(color: theme.dividerColor),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.info_outline, size: 18, color: theme.colorScheme.onSurface.withOpacity(0.55)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      'Online rooms need an account and a running server. Offline AI matches work without either.',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurface.withOpacity(0.65),
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 18),
           OutlinedButton.icon(
             onPressed: () => Navigator.of(context).push(

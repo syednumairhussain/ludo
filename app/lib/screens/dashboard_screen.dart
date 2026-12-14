@@ -205,27 +205,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     MaterialPageRoute<void>(builder: (_) => const PlayWithAiScreen()),
                   ),
                 ),
-                _ActionItem(
-                  icon: Icons.public,
-                  label: 'Online',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const OnlineScreen()),
+                if (!app.isOfflineSession) ...[
+                  _ActionItem(
+                    icon: Icons.public,
+                    label: 'Online',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const OnlineScreen()),
+                    ),
                   ),
-                ),
-                _ActionItem(
-                  icon: Icons.group_outlined,
-                  label: 'Friends',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
+                  _ActionItem(
+                    icon: Icons.group_outlined,
+                    label: 'Friends',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
+                    ),
                   ),
-                ),
-                _ActionItem(
-                  icon: Icons.leaderboard_outlined,
-                  label: 'Leaderboard',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const LeaderboardScreen()),
+                  _ActionItem(
+                    icon: Icons.leaderboard_outlined,
+                    label: 'Leaderboard',
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(builder: (_) => const LeaderboardScreen()),
+                    ),
                   ),
-                ),
+                ],
                 _ActionItem(
                   icon: Icons.history,
                   label: 'History',
