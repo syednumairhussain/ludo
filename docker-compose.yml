@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ludo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ludo
+      POSTGRES_USER: ludo
+      POSTGRES_PASSWORD: ludo
+    ports:
+      - '5432:5432'
+    volumes:
+      - ludo-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ludo -d ludo']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+    container_name: ludo-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://ludo:ludo@postgres:5432/ludo
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in your shell or a .env file}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      RECONNECT_GRACE_SECONDS: ${RECONNECT_GRACE_SECONDS:-120}
+    ports:
+      - '4000:4000'
+
+volumes:
+  ludo-postgres-data:

@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ludo — Admin Console</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="login-view" class="login-shell" hidden>
+    <form id="login-form" class="login-card" autocomplete="on">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <div>
+          <h1>Ludo Admin</h1>
+          <p class="muted">Operations console</p>
+        </div>
+      </div>
+      <label>
+        Email or username
+        <input id="login-identifier" name="identifier" type="text" required autocomplete="username" />
+      </label>
+      <label>
+        Password
+        <input id="login-password" name="password" type="password" required autocomplete="current-password" />
+      </label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="muted small">Administrator accounts only.</p>
+    </form>
+  </div>
+
+  <div id="app-view" class="layout" hidden>
+    <aside class="sidebar">
+      <div class="brand compact">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <div>
+          <h1>Ludo</h1>
+          <p class="muted small">Admin console</p>
+        </div>
+      </div>
+      <nav class="nav" aria-label="Sections">
+        <button class="nav-item active" data-section="overview">Overview</button>
+        <button class="nav-item" data-section="users">Users</button>
+        <button class="nav-item" data-section="games">Games</button>
+        <button class="nav-item" data-section="reports">Reports</button>
+        <button class="nav-item" data-section="settings">Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <span id="whoami" class="muted small"></span>
+        <button id="logout" class="btn ghost small" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h2 id="section-title">Overview</h2>
+        <button id="refresh" class="btn ghost" type="button">Refresh</button>
+      </header>
+
+      <section id="section-overview" class="section">
+        <div id="stat-grid" class="stat-grid"></div>
+        <div class="panel">
+          <h3>Games (last 7 days)</h3>
+          <div id="chart" class="chart" aria-label="Games per day"></div>
+        </div>
+        <div class="grid-2">
+          <div class="panel">
+            <h3>Recent games</h3>
+            <div class="table-wrap"><table id="recent-games"></table></div>
+          </div>
+          <div class="panel">
+            <h3>Top players</h3>
+            <div class="table-wrap"><table id="top-players"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-users" class="section" hidden>
+        <div class="toolbar">
+          <input id="user-search" type="search" placeholder="Search username, name or email" />
+          <span id="user-count" class="muted small"></span>
+        </div>
+        <div class="panel">
+          <div class="table-wrap"><table id="users-table"></table></div>
+          <div class="pager">
+            <button id="users-prev" class="btn ghost small" type="button">Previous</button>
+            <span id="users-page" class="muted small"></span>
+            <button id="users-next" class="btn ghost small" type="button">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-games" class="section" hidden>
+        <div class="toolbar">
+          <select id="game-status">
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="finished">Finished</option>
+            <option value="abandoned">Abandoned</option>
+          </select>
+          <select id="game-mode">
+            <option value="">All modes</option>
+            <option value="4">4 players</option>
+            <option value="6">6 players</option>
+          </select>
+          <span id="game-count" class="muted small"></span>
+        </div>
+        <div class="panel">
+          <div class="table-wrap"><table id="games-table"></table></div>
+          <div class="pager">
+            <button id="games-prev" class="btn ghost small" type="button">Previous</button>
+            <span id="games-page" class="muted small"></span>
+            <button id="games-next" class="btn ghost small" type="button">Next</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="section-reports" class="section" hidden>
+        <div class="toolbar">
+          <select id="report-status">
+            <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="reviewing">Reviewing</option>
+            <option value="resolved">Resolved</option>
+            <option value="dismissed">Dismissed</option>
+          </select>
+        </div>
+        <div class="panel">
+          <div class="table-wrap"><table id="reports-table"></table></div>
+        </div>
+      </section>
+
+      <section id="section-settings" class="section" hidden>
+        <div class="panel">
+          <h3>Application settings</h3>
+          <p class="muted small">Key/value feature flags stored on the server. Values are JSON.</p>
+          <div id="settings-list" class="settings-list"></div>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" hidden></div>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

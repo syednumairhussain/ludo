@@ -1,0 +1,1047 @@
+openapi: 3.0.3
+info:
+  title: Ludo API
+  version: 1.0.0
+  description: |
+    Server-authoritative Ludo REST API. Realtime gameplay uses Socket.IO; see
+    docs/socket-protocol.md. All authenticated endpoints expect a Bearer access
+    token. Errors share the envelope `{ error: { code, message, details? } }`.
+servers:
+  - url: http://localhost:4000
+    description: Local development
+tags:
+  - name: Health
+  - name: Auth
+  - name: Me
+  - name: Public
+  - name: Friends
+  - name: Notifications
+  - name: Rooms
+  - name: Admin
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Liveness probe
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  uptime: { type: integer }
+                  time: { type: string, format: date-time }
+
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      summary: Create an account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, username, displayName]
+              properties:
+                email: { type: string, format: email, maxLength: 160 }
+                password: { type: string, minLength: 8, maxLength: 72 }
+                username:
+                  type: string
+                  pattern: '^[A-Za-z0-9_]{3,20}$'
+                displayName: { type: string, minLength: 2, maxLength: 30 }
+      responses:
+        '201': { $ref: '#/components/responses/Session' }
+        '409':
+          description: Email or username already taken
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '422': { $ref: '#/components/responses/Validation' }
+
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in with email or username
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identifier, password]
+              properties:
+                identifier: { type: string, minLength: 3, maxLength: 160 }
+                password: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401':
+          description: Invalid credentials
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+        '403':
+          description: Account banned
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /api/auth/guest:
+    post:
+      tags: [Auth]
+      summary: Create a guest session
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string, minLength: 2, maxLength: 30 }
+      responses:
+        '201': { $ref: '#/components/responses/Session' }
+
+  /api/auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Rotate a refresh token and issue a new access token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401':
+          description: Refresh token invalid or expired
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /api/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Revoke a refresh token
+      security: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '204': { description: Revoked }
+
+  /api/auth/username-available:
+    get:
+      tags: [Auth]
+      summary: Check username availability
+      security: []
+      parameters:
+        - { name: username, in: query, required: true, schema: { type: string, minLength: 3, maxLength: 20 } }
+      responses:
+        '200':
+          description: Availability
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: { type: boolean }
+
+  /api/auth/email-available:
+    get:
+      tags: [Auth]
+      summary: Check email availability
+      security: []
+      parameters:
+        - { name: email, in: query, required: true, schema: { type: string, format: email } }
+      responses:
+        '200':
+          description: Availability
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: { type: boolean }
+
+  /api/me:
+    get:
+      tags: [Me]
+      summary: Current user and settings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Profile and settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/PublicUser' }
+                  settings: { $ref: '#/components/schemas/Settings' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    patch:
+      tags: [Me]
+      summary: Update profile fields
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string, minLength: 2, maxLength: 30 }
+                bio: { type: string, maxLength: 160 }
+                avatar:
+                  type: string
+                  enum: [avatar_1, avatar_2, avatar_3, avatar_4, avatar_5, avatar_6, avatar_7, avatar_8]
+                country: { type: string, maxLength: 56, nullable: true }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { $ref: '#/components/schemas/PublicUser' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/me/settings:
+    get:
+      tags: [Me]
+      summary: Read settings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings: { $ref: '#/components/schemas/Settings' }
+    put:
+      tags: [Me]
+      summary: Update settings
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SettingsPatch' }
+      responses:
+        '200':
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings: { $ref: '#/components/schemas/Settings' }
+
+  /api/me/history:
+    get:
+      tags: [Me]
+      summary: Match history
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+      responses:
+        '200':
+          description: Paginated history
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer }
+                  limit: { type: integer }
+                  total: { type: integer }
+                  games:
+                    type: array
+                    items: { $ref: '#/components/schemas/HistoryEntry' }
+
+  /api/leaderboard:
+    get:
+      tags: [Public]
+      summary: Leaderboard (all-time or weekly)
+      security: []
+      parameters:
+        - { name: period, in: query, schema: { type: string, enum: [all, weekly], default: all } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200':
+          description: Ranked entries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  period: { type: string, enum: [all, weekly] }
+                  entries:
+                    type: array
+                    items:
+                      allOf:
+                        - $ref: '#/components/schemas/PublicUser'
+                        - type: object
+                          properties:
+                            rank: { type: integer }
+
+  /api/users/{id}:
+    get:
+      tags: [Public]
+      summary: Public profile
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Profile with friend count
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    allOf:
+                      - $ref: '#/components/schemas/PublicUser'
+                      - type: object
+                        properties:
+                          friendCount: { type: integer }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/games/{id}:
+    get:
+      tags: [Public]
+      summary: Game summary and (for participants) full state
+      security: []
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Game
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GameDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/reports:
+    post:
+      tags: [Public]
+      summary: Report a player
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reportedUserId, reason]
+              properties:
+                reportedUserId: { type: string }
+                reason: { type: string, enum: [abuse, cheating, inappropriate_name, harassment, other] }
+                details: { type: string, maxLength: 500 }
+      responses:
+        '201':
+          description: Report created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  status: { type: string, example: open }
+        '409':
+          description: Duplicate open report
+          content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+  /api/friends:
+    get:
+      tags: [Friends]
+      summary: List friends and pending requests
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Friends
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  friends: { type: array, items: { $ref: '#/components/schemas/Friend' } }
+                  incoming: { type: array, items: { $ref: '#/components/schemas/Friend' } }
+                  outgoing: { type: array, items: { $ref: '#/components/schemas/Friend' } }
+
+  /api/friends/requests:
+    post:
+      tags: [Friends]
+      summary: Send a friend request
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username: { type: string, minLength: 3, maxLength: 20 }
+      responses:
+        '201':
+          description: Pending request
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id: { type: string }
+                  status: { type: string, example: pending }
+        '200':
+          description: Mutual request auto-accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: accepted }
+
+  /api/friends/requests/{id}/accept:
+    post:
+      tags: [Friends]
+      summary: Accept a friend request
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: accepted }
+
+  /api/friends/requests/{id}/decline:
+    post:
+      tags: [Friends]
+      summary: Decline a friend request
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Declined }
+
+  /api/friends/{id}:
+    delete:
+      tags: [Friends]
+      summary: Remove a friend or request
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Removed }
+
+  /api/me/notifications:
+    get:
+      tags: [Notifications]
+      summary: Latest 50 notifications
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  notifications:
+                    type: array
+                    items: { $ref: '#/components/schemas/Notification' }
+
+  /api/me/notifications/{id}/read:
+    post:
+      tags: [Notifications]
+      summary: Mark one notification read
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Marked }
+
+  /api/me/notifications/read-all:
+    post:
+      tags: [Notifications]
+      summary: Mark all notifications read
+      security: [{ bearerAuth: [] }]
+      responses:
+        '204': { description: Marked }
+
+  /api/rooms:
+    get:
+      tags: [Rooms]
+      summary: List public waiting rooms
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: mode, in: query, schema: { type: integer, enum: [4, 6] } }
+      responses:
+        '200':
+          description: Rooms
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  rooms: { type: array, items: { $ref: '#/components/schemas/RoomView' } }
+    post:
+      tags: [Rooms]
+      summary: Create a room over REST
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mode]
+              properties:
+                mode: { type: integer, enum: [4, 6] }
+                visibility: { type: string, enum: [private, public], default: private }
+                fillWithBots: { type: boolean, default: false }
+                aiDifficulty: { type: string, enum: [easy, medium, hard], default: medium }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  room: { $ref: '#/components/schemas/RoomView' }
+
+  /api/rooms/join:
+    post:
+      tags: [Rooms]
+      summary: Join a room by code
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, minLength: 6, maxLength: 6 }
+      responses:
+        '200':
+          description: Joined
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  room: { $ref: '#/components/schemas/RoomView' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/rooms/{code}:
+    get:
+      tags: [Rooms]
+      summary: Public room snapshot
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, minLength: 6, maxLength: 6 } }
+      responses:
+        '200':
+          description: Room
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  room: { $ref: '#/components/schemas/RoomView' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/rooms/{code}/invite:
+    post:
+      tags: [Rooms]
+      summary: Invite a friend to a room
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: code, in: path, required: true, schema: { type: string, minLength: 6, maxLength: 6 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [username]
+              properties:
+                username: { type: string, minLength: 3, maxLength: 20 }
+      responses:
+        '202':
+          description: Invitation queued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  invited: { type: boolean }
+
+  /api/admin/overview:
+    get:
+      tags: [Admin]
+      summary: Dashboard totals and series
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Overview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  totals: { type: object, additionalProperties: { type: integer } }
+                  daily:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        day: { type: string }
+                        games: { type: integer }
+                  recentGames: { type: array, items: { $ref: '#/components/schemas/AdminGame' } }
+                  topPlayers:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        username: { type: string }
+                        displayName: { type: string }
+                        gamesWon: { type: integer }
+                        gamesPlayed: { type: integer }
+                        bestStreak: { type: integer }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /api/admin/users:
+    get:
+      tags: [Admin]
+      summary: Search users
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: search, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        '200':
+          description: Users
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer }
+                  limit: { type: integer }
+                  total: { type: integer }
+                  users: { type: array, items: { $ref: '#/components/schemas/AdminUser' } }
+
+  /api/admin/users/{id}:
+    patch:
+      tags: [Admin]
+      summary: Ban, unban or change a role
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                isBanned: { type: boolean }
+                banReason: { type: string, maxLength: 200 }
+                role: { type: string, enum: [player, admin] }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user: { type: object }
+
+  /api/admin/games:
+    get:
+      tags: [Admin]
+      summary: List games
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [active, finished, abandoned, ''] } }
+        - { name: mode, in: query, schema: { type: string, enum: ['4', '6', ''] } }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+      responses:
+        '200':
+          description: Games
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  page: { type: integer }
+                  limit: { type: integer }
+                  total: { type: integer }
+                  games: { type: array, items: { $ref: '#/components/schemas/AdminGame' } }
+
+  /api/admin/games/{id}:
+    get:
+      tags: [Admin]
+      summary: Game detail with players and moves
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Game detail
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  game: { type: object }
+                  players: { type: array, items: { type: object } }
+                  moves: { type: array, items: { type: object } }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /api/admin/reports:
+    get:
+      tags: [Admin]
+      summary: List reports
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Reports
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  reports: { type: array, items: { type: object } }
+
+  /api/admin/reports/{id}:
+    patch:
+      tags: [Admin]
+      summary: Update report status
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [open, reviewing, resolved, dismissed] }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+
+  /api/admin/settings:
+    get:
+      tags: [Admin]
+      summary: List app settings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  settings:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        key: { type: string }
+                        value: {}
+                        updatedAt: { type: string, format: date-time }
+
+  /api/admin/settings/{key}:
+    put:
+      tags: [Admin]
+      summary: Set an app setting
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: key, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                value: {}
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  key: { type: string }
+                  value: {}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  responses:
+    Session:
+      description: Authenticated session
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              user: { $ref: '#/components/schemas/PublicUser' }
+              tokens: { $ref: '#/components/schemas/Tokens' }
+    Unauthorized:
+      description: Missing or invalid access token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Not allowed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Validation:
+      description: Validation failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code: { type: string, example: VALIDATION_ERROR }
+            message: { type: string }
+            details: {}
+
+    Tokens:
+      type: object
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        accessExpiresIn: { type: string, example: 30m }
+        refreshExpiresAt: { type: string, format: date-time }
+
+    UserStats:
+      type: object
+      properties:
+        gamesPlayed: { type: integer }
+        gamesWon: { type: integer }
+        tokensCaptured: { type: integer }
+        currentStreak: { type: integer }
+        bestStreak: { type: integer }
+        winRate: { type: number }
+
+    PublicUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, nullable: true }
+        username: { type: string }
+        displayName: { type: string }
+        role: { type: string, enum: [player, admin] }
+        isGuest: { type: boolean }
+        isBanned: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        avatar: { type: string }
+        bio: { type: string }
+        country: { type: string, nullable: true }
+        stats: { $ref: '#/components/schemas/UserStats' }
+
+    Settings:
+      type: object
+      properties:
+        soundEnabled: { type: boolean }
+        musicEnabled: { type: boolean }
+        hapticsEnabled: { type: boolean }
+        theme: { type: string, enum: [light, dark, system] }
+        language: { type: string }
+        notificationsEnabled: { type: boolean }
+
+    SettingsPatch:
+      type: object
+      properties:
+        soundEnabled: { type: boolean }
+        musicEnabled: { type: boolean }
+        hapticsEnabled: { type: boolean }
+        theme: { type: string, enum: [light, dark, system] }
+        language: { type: string, minLength: 2, maxLength: 8 }
+        notificationsEnabled: { type: boolean }
+
+    HistoryEntry:
+      type: object
+      properties:
+        id: { type: string }
+        mode: { type: integer, enum: [4, 6] }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time, nullable: true }
+        rank: { type: integer, nullable: true }
+        tokensHome: { type: integer }
+        playerCount: { type: integer }
+        winnerId: { type: string, nullable: true }
+        winnerName: { type: string, nullable: true }
+        rankings: { type: array, items: { type: string } }
+
+    Friend:
+      type: object
+      properties:
+        requestId: { type: string }
+        direction: { type: string, enum: [friend, incoming, outgoing] }
+        status: { type: string }
+        since: { type: string, format: date-time }
+        user:
+          type: object
+          properties:
+            id: { type: string }
+            username: { type: string }
+            displayName: { type: string }
+            avatar: { type: string }
+            gamesWon: { type: integer }
+
+    Notification:
+      type: object
+      properties:
+        id: { type: string }
+        title: { type: string }
+        body: { type: string }
+        data: {}
+        read: { type: boolean }
+        createdAt: { type: string, format: date-time }
+
+    RoomSeat:
+      type: object
+      properties:
+        seat: { type: integer }
+        userId: { type: string }
+        name: { type: string }
+        isAI: { type: boolean }
+        difficulty: { type: string, enum: [easy, medium, hard] }
+        ready: { type: boolean }
+        connected: { type: boolean }
+        color: { type: string }
+
+    RoomView:
+      type: object
+      properties:
+        id: { type: string }
+        code: { type: string }
+        mode: { type: integer, enum: [4, 6] }
+        visibility: { type: string, enum: [private, public] }
+        status: { type: string, enum: [waiting, active, finished] }
+        hostId: { type: string }
+        gameId: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        seats: { type: array, items: { $ref: '#/components/schemas/RoomSeat' } }
+        canStart: { type: boolean }
+
+    GameDetail:
+      type: object
+      properties:
+        id: { type: string }
+        mode: { type: integer, enum: [4, 6] }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time, nullable: true }
+        winnerId: { type: string, nullable: true }
+        rankings: { type: array, items: { type: string } }
+        players:
+          type: array
+          items:
+            type: object
+            properties:
+              seat: { type: integer }
+              userId: { type: string, nullable: true }
+              name: { type: string }
+              isAI: { type: boolean }
+              difficulty: { type: string, nullable: true }
+              color: { type: string }
+              rank: { type: integer, nullable: true }
+              tokensHome: { type: integer }
+              captures: { type: integer }
+              avatar: { type: string, nullable: true }
+        state: { nullable: true }
+
+    AdminGame:
+      type: object
+      properties:
+        id: { type: string }
+        mode: { type: integer }
+        status: { type: string }
+        createdAt: { type: string, format: date-time }
+        finishedAt: { type: string, format: date-time, nullable: true }
+        playerCount: { type: integer }
+        aiCount: { type: integer }
+        winnerId: { type: string, nullable: true }
+        winnerName: { type: string, nullable: true }
+
+    AdminUser:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, nullable: true }
+        username: { type: string }
+        displayName: { type: string }
+        role: { type: string }
+        isGuest: { type: boolean }
+        isBanned: { type: boolean }
+        banReason: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        lastSeenAt: { type: string, format: date-time, nullable: true }
+        avatar: { type: string }
+        gamesPlayed: { type: integer }
+        gamesWon: { type: integer }
+        tokensCaptured: { type: integer }
+        bestStreak: { type: integer }
