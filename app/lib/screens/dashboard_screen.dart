@@ -11,6 +11,7 @@ import '../models/user.dart';
 import '../widgets/avatar.dart';
 import '../widgets/section_card.dart';
 import 'history_screen.dart';
+import 'friends_screen.dart';
 import 'leaderboard_screen.dart';
 import 'mode_select_screen.dart';
 import 'online_screen.dart';
@@ -209,6 +210,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   label: 'Online',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const OnlineScreen()),
+                  ),
+                ),
+                _ActionItem(
+                  icon: Icons.group_outlined,
+                  label: 'Friends',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const FriendsScreen()),
                   ),
                 ),
                 _ActionItem(
