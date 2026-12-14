@@ -161,6 +161,7 @@ class _FriendsScreenState extends State<FriendsScreen> {
           : RefreshIndicator(
               onRefresh: () => _load(),
               child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
                 children: [
                   if (_error != null)
