@@ -30,7 +30,9 @@ What has not happened is running it on an emulator or physical device.
   4P/6P Game, Play with AI, Online, Create Room, Join Room, Room Lobby,
   Profile, Leaderboard, History, Settings, Sound Settings, How to Play, About,
   Results.
-- Offline gameplay with the Dart rules engine and easy/medium/hard AI.
+- Offline gameplay with the Dart rules engine and easy/medium/hard AI;
+  2-player or 4-player on the classic board, 6-player on the hexagon.
+- Animated dice, token depth/movement animation and a results celebration.
 - Online gameplay over Socket.IO with reconnect, resign-to-bot, room codes,
   matchmaking and mixed human/AI seats.
 - 4-player grid board and a **dedicated** hexagonal 6-player board with their
