@@ -25,8 +25,11 @@ export interface CreateGameInput {
 
 export function createGame(input: CreateGameInput): GameState {
   const spec = boardSpec(input.mode);
-  if (input.players.length !== input.mode) {
-    throw new Error(`Mode ${input.mode} requires exactly ${input.mode} players`);
+  // The 4-player board also seats a head-to-head 2-player match; the
+  // hexagonal board is always played with all six seats.
+  const allowed = input.mode === 4 ? [2, 4] : [input.mode];
+  if (!allowed.includes(input.players.length)) {
+    throw new Error(`Mode ${input.mode} requires ${allowed.join(' or ')} players`);
   }
   const ids = new Set(input.players.map((p) => p.id));
   if (ids.size !== input.players.length) {

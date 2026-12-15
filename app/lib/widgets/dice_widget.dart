@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
-/// Dice face rendered from pips. Solid surfaces only, no glow or gradients.
-class DiceWidget extends StatelessWidget {
+/// Dice face rendered from pips, with a short shuffle animation whenever the
+/// value changes. Solid surfaces only, no glow or gradients.
+class DiceWidget extends StatefulWidget {
   const DiceWidget({
     super.key,
     required this.value,
@@ -18,21 +21,55 @@ class DiceWidget extends StatelessWidget {
   final bool busy;
 
   @override
+  State<DiceWidget> createState() => _DiceWidgetState();
+}
+
+class _DiceWidgetState extends State<DiceWidget> with SingleTickerProviderStateMixin {
+  late final AnimationController _roll = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+  );
+
+  @override
+  void didUpdateWidget(covariant DiceWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.value != oldWidget.value && widget.value != null) {
+      _roll.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _roll.dispose();
+    super.dispose();
+  }
+
+  int get _face {
+    if (_roll.isAnimating) {
+      final step = (_roll.value * 24).floor();
+      return 1 + (step * 5 + 3) % 6;
+    }
+    return widget.value == null ? 0 : widget.value!.clamp(1, 6);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final face = value == null ? 0 : value!.clamp(1, 6);
+    final size = widget.size;
+    final enabled = widget.enabled;
     return Semantics(
       button: enabled,
-      label: value == null ? 'Dice not rolled' : 'Dice shows $value',
+      label: widget.value == null ? 'Dice not rolled' : 'Dice shows ${widget.value}',
       child: GestureDetector(
-        onTap: enabled ? onTap : null,
+        onTap: enabled ? widget.onTap : null,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             AnimatedOpacity(
               duration: const Duration(milliseconds: 140),
               opacity: enabled ? 1 : 0.55,
-              child: Container(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
                 width: size,
                 height: size,
                 decoration: BoxDecoration(
@@ -42,8 +79,15 @@ class DiceWidget extends StatelessWidget {
                     color: enabled ? theme.colorScheme.primary : theme.dividerColor,
                     width: enabled ? 2 : 1.2,
                   ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(theme.brightness == Brightness.dark ? 0.35 : 0.12),
+                      blurRadius: size * 0.14,
+                      offset: Offset(0, size * 0.05),
+                    ),
+                  ],
                 ),
-                child: busy
+                child: widget.busy
                     ? Center(
                         child: SizedBox(
                           width: size * 0.42,
@@ -54,31 +98,40 @@ class DiceWidget extends StatelessWidget {
                           ),
                         ),
                       )
-                    : AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 180),
-                        transitionBuilder: (child, animation) => ScaleTransition(
-                          scale: animation,
-                          child: FadeTransition(opacity: animation, child: child),
-                        ),
-                        child: face == 0
-                            ? Icon(
-                                Icons.casino_outlined,
-                                key: const ValueKey('empty'),
-                                size: size * 0.46,
-                                color: theme.colorScheme.onSurface.withOpacity(0.4),
-                              )
-                            : CustomPaint(
-                                key: ValueKey(face),
-                                painter: _DiceFacePainter(
-                                  face: face,
-                                  color: theme.colorScheme.onSurface,
-                                ),
-                                size: Size.square(size),
-                              ),
+                    : AnimatedBuilder(
+                        animation: _roll,
+                        builder: (context, _) {
+                          final face = _face;
+                          return AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 120),
+                            transitionBuilder: (child, animation) => ScaleTransition(
+                              scale: animation,
+                              child: FadeTransition(opacity: animation, child: child),
+                            ),
+                            child: face == 0
+                                ? Icon(
+                                    Icons.casino_outlined,
+                                    key: const ValueKey('empty'),
+                                    size: size * 0.46,
+                                    color: theme.colorScheme.onSurface.withOpacity(0.4),
+                                  )
+                                : Transform.rotate(
+                                    key: ValueKey(face),
+                                    angle: _roll.isAnimating ? math.sin(_roll.value * math.pi * 4) * 0.12 : 0,
+                                    child: CustomPaint(
+                                      painter: _DiceFacePainter(
+                                        face: face,
+                                        color: theme.colorScheme.onSurface,
+                                      ),
+                                      size: Size.square(size),
+                                    ),
+                                  ),
+                          );
+                        },
                       ),
               ),
             ),
-            if (enabled && !busy) ...[
+            if (enabled && !widget.busy) ...[
               const SizedBox(height: 8),
               Text(
                 'Tap to roll',

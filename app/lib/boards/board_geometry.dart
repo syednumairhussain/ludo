@@ -117,8 +117,8 @@ class BoardGeometry {
     final index = seat % (isHex ? 6 : 4);
     if (!isHex) {
       final anchor = fourHomeAnchors[index];
-      final dx = (slot % 2 == 0 ? -1 : 1) * 0.16;
-      final dy = (slot < 2 ? -1 : 1) * 0.16;
+      final dx = (slot % 2 == 0 ? -1 : 1) * 0.22;
+      final dy = (slot < 2 ? -1 : 1) * 0.22;
       return Offset((anchor.dx + dx) / 15, (anchor.dy + dy) / 15);
     }
     final baseAngle = hexVertexAngle(index);
@@ -174,7 +174,7 @@ class BoardGeometry {
   }
 
   /// Normalised diameter of a token relative to the board side.
-  double get tokenDiameter => isHex ? 0.034 : 0.047;
+  double get tokenDiameter => isHex ? 0.037 : 0.052;
 
   /// Normalised diameter of a board square.
   double get squareSize => isHex ? 0.038 : 0.052;

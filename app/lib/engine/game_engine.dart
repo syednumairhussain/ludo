@@ -19,8 +19,11 @@ GameState createGame({
   String? now,
 }) {
   final spec = boardSpec(mode);
-  if (players.length != mode.value) {
-    throw ArgumentError('Mode ${mode.value} requires exactly ${mode.value} players');
+  // The 4-player board also seats a head-to-head 2-player match; the
+  // hexagonal board is always played with all six seats.
+  final allowed = mode == BoardMode.four ? [2, 4] : [mode.value];
+  if (!allowed.contains(players.length)) {
+    throw ArgumentError('Mode ${mode.value} requires ${allowed.join(' or ')} players');
   }
   final ids = players.map((p) => p.id).toSet();
   if (ids.length != players.length) throw ArgumentError('Player ids must be unique');

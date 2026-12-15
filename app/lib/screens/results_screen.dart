@@ -70,17 +70,23 @@ class ResultsScreen extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  Container(
-                    width: 66,
-                    height: 66,
-                    decoration: BoxDecoration(
-                      color: won ? theme.colorScheme.primary : theme.colorScheme.onSurface.withOpacity(0.08),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Icon(
-                      won ? Icons.emoji_events_outlined : Icons.flag_outlined,
-                      size: 32,
-                      color: won ? Colors.white : theme.colorScheme.onSurface.withOpacity(0.6),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween(begin: 0, end: 1),
+                    duration: const Duration(milliseconds: 850),
+                    curve: Curves.elasticOut,
+                    builder: (context, value, child) => Transform.scale(scale: value, child: child),
+                    child: Container(
+                      width: 66,
+                      height: 66,
+                      decoration: BoxDecoration(
+                        color: won ? theme.colorScheme.primary : theme.colorScheme.onSurface.withOpacity(0.08),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Icon(
+                        won ? Icons.emoji_events_outlined : Icons.flag_outlined,
+                        size: 32,
+                        color: won ? Colors.white : theme.colorScheme.onSurface.withOpacity(0.6),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),
@@ -102,7 +108,7 @@ class ResultsScreen extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
                       _MiniStat(label: 'Tokens home', value: '${mine?.finished ?? 0}/4'),
-                      _MiniStat(label: 'Mode', value: '${state.mode.value} player'),
+                      _MiniStat(label: 'Mode', value: '${state.players.length} player'),
                       _MiniStat(label: 'Rounds', value: '${state.seq}'),
                     ],
                   ),
@@ -166,7 +172,7 @@ class ResultsScreen extends StatelessWidget {
       mode: state.mode,
       players: [
         PlayerInit(id: 'you', name: name),
-        for (var i = 1; i < state.mode.value; i++)
+        for (var i = 1; i < state.players.length; i++)
           PlayerInit(id: 'ai:$i', name: 'Bot $i', isAI: true, difficulty: difficulty),
       ],
     );

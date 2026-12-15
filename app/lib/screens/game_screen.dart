@@ -203,17 +203,31 @@ class _GameScreenState extends State<GameScreen> {
                       child: controller.ready
                           ? Center(
                               child: Padding(
-                                padding: const EdgeInsets.fromLTRB(12, 4, 12, 4),
+                                padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
                                 child: ConstrainedBox(
                                   constraints: const BoxConstraints(maxWidth: 620),
-                                  child: LudoBoard(
-                                    mode: widget.mode,
-                                    players: controller.state.players,
-                                    currentSeat: controller.state.turn,
-                                    mySeat: controller.mySeat,
-                                    movableTokens: controller.movableTokens.toSet(),
-                                    showHints: controller.isOnline || !controller.state.currentPlayer.isAI,
-                                    onTokenTap: controller.move,
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(18),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withOpacity(
+                                            theme.brightness == Brightness.dark ? 0.35 : 0.10,
+                                          ),
+                                          blurRadius: 22,
+                                          offset: const Offset(0, 10),
+                                        ),
+                                      ],
+                                    ),
+                                    child: LudoBoard(
+                                      mode: widget.mode,
+                                      players: controller.state.players,
+                                      currentSeat: controller.state.turn,
+                                      mySeat: controller.mySeat,
+                                      movableTokens: controller.movableTokens.toSet(),
+                                      showHints: controller.isOnline || !controller.state.currentPlayer.isAI,
+                                      onTokenTap: controller.move,
+                                    ),
                                   ),
                                 ),
                               ),

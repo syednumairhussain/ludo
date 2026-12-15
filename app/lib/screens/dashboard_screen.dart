@@ -182,14 +182,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
             const SizedBox(height: 10),
             _ModeCard(
               title: '4 Player Classic',
-              subtitle: 'The traditional cross board. First to bring all four tokens home wins.',
+              subtitle: 'Cross board · first home wins',
               seatCount: 4,
               onTap: () => _openModeSelect(context, BoardMode.four),
             ),
             const SizedBox(height: 12),
             _ModeCard(
               title: '6 Player Hexagon',
-              subtitle: 'A dedicated hexagonal track with six seats, built for busy tables.',
+              subtitle: 'Hexagonal track · six seats',
               seatCount: 6,
               onTap: () => _openModeSelect(context, BoardMode.six),
             ),

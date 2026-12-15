@@ -6,7 +6,8 @@ specification both implementations follow.
 
 ## At a glance
 
-- 4 players, 4 tokens each, on a classic 15×15 cross board.
+- 4 players, 4 tokens each, on a classic 15×15 cross board. The same board
+  also seats a 2-player head-to-head match.
 - 6 players, 4 tokens each, on a dedicated hexagonal board.
 - Roll one die per turn. A six releases a token from the yard.
 - Move a token forward by the die value; land on an opponent to send it back to
@@ -29,6 +30,10 @@ specification both implementations follow.
 | Home column | positions `51..55` |
 | Home / centre | position `56` |
 | Tokens per player | 4 |
+
+A 2-player match uses the same board with seats 0 and 1 (two adjacent
+corners); the engine requires either 2 or 4 players in 4-player mode and
+exactly 6 in hexagonal mode.
 
 Each seat's global square for a local ring position `p` is
 `(startOffset[seat] + p) mod 52`. A token at ring position `50` has completed

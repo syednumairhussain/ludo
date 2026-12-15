@@ -168,16 +168,40 @@ class _Token extends StatelessWidget {
           color: movable ? Colors.white : Colors.white.withOpacity(0.85),
           width: movable ? 2.4 : 1.4,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.24),
+            blurRadius: diameter * 0.18,
+            offset: Offset(0, diameter * 0.08),
+          ),
+        ],
       ),
       alignment: Alignment.center,
-      child: Text(
-        label,
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: diameter * 0.44,
-          fontWeight: FontWeight.w700,
-          height: 1,
-        ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            top: diameter * 0.14,
+            left: diameter * 0.18,
+            child: Container(
+              width: diameter * 0.2,
+              height: diameter * 0.2,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.42),
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+          Text(
+            label,
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: diameter * 0.44,
+              fontWeight: FontWeight.w700,
+              height: 1,
+            ),
+          ),
+        ],
       ),
     );
 
@@ -186,16 +210,19 @@ class _Token extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: movable
-            ? Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 1.5),
-                ),
-                padding: EdgeInsets.all(diameter * 0.06),
-                child: token,
-              )
-            : token,
+        child: Transform.scale(
+          scale: movable ? 1.08 : 1,
+          child: movable
+              ? Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 1.5),
+                  ),
+                  padding: EdgeInsets.all(diameter * 0.06),
+                  child: token,
+                )
+              : token,
+        ),
       ),
     );
   }

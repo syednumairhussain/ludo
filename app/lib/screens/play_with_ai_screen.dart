@@ -21,8 +21,11 @@ class PlayWithAiScreen extends StatefulWidget {
 
 class _PlayWithAiScreenState extends State<PlayWithAiScreen> {
   late BoardMode _mode = widget.initialMode;
+  int _count = 4;
   Difficulty _difficulty = Difficulty.medium;
   final _name = TextEditingController();
+
+  int get _playerCount => _mode == BoardMode.six ? 6 : _count;
 
   @override
   void initState() {
@@ -44,7 +47,7 @@ class _PlayWithAiScreenState extends State<PlayWithAiScreen> {
       mode: _mode,
       players: [
         PlayerInit(id: 'you', name: humanName),
-        for (var i = 1; i < _mode.value; i++)
+        for (var i = 1; i < _playerCount; i++)
           PlayerInit(
             id: 'ai:$i',
             name: 'Bot $i',
@@ -65,7 +68,6 @@ class _PlayWithAiScreenState extends State<PlayWithAiScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Play with AI')),
       body: ListView(
@@ -77,22 +79,37 @@ class _PlayWithAiScreenState extends State<PlayWithAiScreen> {
               children: [
                 _ChoiceRow(
                   selected: _mode == BoardMode.four,
-                  title: '4 Player Classic',
-                  subtitle: '52-square cross board',
+                  title: 'Classic',
+                  subtitle: 'Cross board',
                   icon: Icons.grid_view_rounded,
                   onTap: () => setState(() => _mode = BoardMode.four),
                 ),
                 const SizedBox(height: 8),
                 _ChoiceRow(
                   selected: _mode == BoardMode.six,
-                  title: '6 Player Hexagon',
-                  subtitle: '60-square hexagonal board',
+                  title: 'Hexagon',
+                  subtitle: 'Six seats',
                   icon: Icons.hexagon_outlined,
                   onTap: () => setState(() => _mode = BoardMode.six),
                 ),
               ],
             ),
           ),
+          if (_mode == BoardMode.four) ...[
+            const SizedBox(height: 14),
+            SectionCard(
+              title: 'Players',
+              child: SegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: 2, label: Text('2'), icon: Icon(Icons.person_outline)),
+                  ButtonSegment(value: 4, label: Text('4'), icon: Icon(Icons.groups_outlined)),
+                ],
+                selected: {_count},
+                onSelectionChanged: (value) => setState(() => _count = value.first),
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           SectionCard(
             title: 'Difficulty',
@@ -101,21 +118,21 @@ class _PlayWithAiScreenState extends State<PlayWithAiScreen> {
                 _DifficultyRow(
                   difficulty: Difficulty.easy,
                   selected: _difficulty == Difficulty.easy,
-                  description: 'Relaxed bots that make some loose moves.',
+                  description: 'Relaxed',
                   onTap: () => setState(() => _difficulty = Difficulty.easy),
                 ),
                 const SizedBox(height: 8),
                 _DifficultyRow(
                   difficulty: Difficulty.medium,
                   selected: _difficulty == Difficulty.medium,
-                  description: 'Balanced opponents that value captures and safe squares.',
+                  description: 'Balanced',
                   onTap: () => setState(() => _difficulty = Difficulty.medium),
                 ),
                 const SizedBox(height: 8),
                 _DifficultyRow(
                   difficulty: Difficulty.hard,
                   selected: _difficulty == Difficulty.hard,
-                  description: 'Calculating bots that protect tokens and punish risky moves.',
+                  description: 'Calculating',
                   onTap: () => setState(() => _difficulty = Difficulty.hard),
                 ),
               ],
@@ -134,18 +151,9 @@ class _PlayWithAiScreenState extends State<PlayWithAiScreen> {
           ),
           const SizedBox(height: 20),
           AppButton(
-            label: 'Start ${_mode.value}-player game',
+            label: 'Start $_playerCount-player game',
             icon: Icons.play_arrow_rounded,
             onPressed: _start,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Offline games use the same rules engine as online matches. Dice rolls happen on this device and every action is checked against the rules.',
-            textAlign: TextAlign.center,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: theme.colorScheme.onSurface.withOpacity(0.5),
-              height: 1.4,
-            ),
           ),
         ],
       ),
