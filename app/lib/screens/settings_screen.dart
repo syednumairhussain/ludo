@@ -186,17 +186,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          SectionCard(
-            title: 'Notifications',
-            child: SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text('Match notifications'),
-              subtitle: const Text('Room invites and game updates'),
-              value: settings.notificationsEnabled,
-              onChanged: (value) => _update(settings.copyWith(notificationsEnabled: value)),
-            ),
-          ),
-          const SizedBox(height: 14),
           if (!app.isOfflineSession) ...[
             SectionCard(
               title: 'Connection',

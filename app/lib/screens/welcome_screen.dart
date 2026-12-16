@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import '../core/app_state.dart';
+import '../boards/ludo_board.dart';
 import '../core/config.dart';
+import '../engine/types.dart';
 import '../widgets/app_button.dart';
 import 'about_screen.dart';
 import 'guest_screen.dart';
 import 'how_to_play_screen.dart';
-import 'splash_screen.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -15,29 +14,54 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final app = context.read<AppState>();
 
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height - 80),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 20),
-                const Center(child: BrandMark(size: 88)),
+                Center(
+                  child: Container(
+                    width: 232,
+                    height: 232,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.14),
+                          blurRadius: 32,
+                          offset: const Offset(0, 16),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(24),
+                      child: IgnorePointer(
+                        child: LudoBoard(
+                          mode: BoardMode.four,
+                          players: const [],
+                          currentSeat: 0,
+                          movableTokens: const <int>{},
+                          showHints: false,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 28),
                 Text(
                   'Ludo',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.displaySmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -1,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
                 Text(
                   AppConfig.tagline,
                   textAlign: TextAlign.center,
@@ -46,18 +70,17 @@ class WelcomeScreen extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                const SizedBox(height: 44),
+                const SizedBox(height: 36),
                 AppButton(
                   label: 'Play now',
-                  icon: Icons.sports_esports_outlined,
+                  icon: Icons.play_arrow_rounded,
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(builder: (_) => const GuestScreen()),
                   ),
                 ),
-                const SizedBox(height: 44),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 20,
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     TextButton(
                       onPressed: () => Navigator.of(context).push(
@@ -73,11 +96,12 @@ class WelcomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: 6),
                 Text(
-                  app.isSignedIn ? 'Signed in as ${app.user?.displayName}' : 'Version ${AppConfig.version}',
+                  'Version ${AppConfig.version}',
                   textAlign: TextAlign.center,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.45),
+                    color: theme.colorScheme.onSurface.withOpacity(0.4),
                   ),
                 ),
               ],

@@ -120,7 +120,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           const SizedBox(height: 3),
                           Text(
                             user.isGuest
-                                ? 'Guest session'
+                                ? (app.isOfflineSession ? 'Offline player' : 'Guest session')
                                 : '@${user.username} · ${_rankLabel(user.stats, user.isAdmin)}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: theme.colorScheme.onSurface.withOpacity(0.6),
@@ -143,7 +143,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Expanded(child: StatTile(label: 'Win rate', value: '${(user?.stats.winRate ?? 0).toStringAsFixed(0)}%', icon: Icons.trending_up)),
               ],
             ),
-            if (user?.isGuest == true) ...[
+            if (user?.isGuest == true && !app.isOfflineSession) ...[
               const SizedBox(height: 14),
               Container(
                 padding: const EdgeInsets.all(14),

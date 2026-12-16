@@ -20,9 +20,9 @@ class ModeSelectScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final offline = context.watch<AppState>().isOfflineSession;
     final title = mode == BoardMode.four ? '4 Player Classic' : '6 Player Hexagon';
-    final description = mode == BoardMode.four
-        ? 'A 52-square cross board for four players. Move all four tokens from your yard to the centre before the others.'
-        : 'A dedicated 60-square hexagonal board for six players, with its own start squares, safe squares and home columns.';
+    final subtitle = mode == BoardMode.four
+        ? 'First to bring all four tokens home wins.'
+        : 'Six seats on a dedicated hexagonal track.';
 
     return Scaffold(
       appBar: AppBar(title: const Text('Choose a match')),
@@ -33,24 +33,13 @@ class ModeSelectScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 6),
+                Text(title, style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
                 Text(
-                  description,
+                  subtitle,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurface.withOpacity(0.65),
-                    height: 1.45,
                   ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    _Fact(icon: Icons.groups_outlined, text: '${mode.value} players'),
-                    const SizedBox(width: 16),
-                    _Fact(icon: Icons.timer_outlined, text: '15–30 min'),
-                    const SizedBox(width: 16),
-                    _Fact(icon: Icons.smart_toy_outlined, text: 'AI or humans'),
-                  ],
                 ),
               ],
             ),
@@ -129,29 +118,6 @@ class ModeSelectScreen extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Fact extends StatelessWidget {
-  const _Fact({required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 15, color: theme.colorScheme.onSurface.withOpacity(0.55)),
-        const SizedBox(width: 5),
-        Text(
-          text,
-          style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.onSurface.withOpacity(0.65)),
-        ),
-      ],
     );
   }
 }
