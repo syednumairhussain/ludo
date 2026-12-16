@@ -126,7 +126,7 @@ class LudoBoard extends StatelessWidget {
               label: '${token + 1}',
               diameter: diameter,
               movable: movable,
-              dimmed: !player.connected || player.isAI,
+              dimmed: !player.connected,
               onTap: movable && onTokenTap != null
                   ? () {
                       onTokenTap!(token);
@@ -245,8 +245,9 @@ class _BoardColors {
   final bool dark;
   final Color accent;
 
-  Color get safeTint => accent.withOpacity(dark ? 0.22 : 0.11);
+  Color get safeTint => accent.withOpacity(dark ? 0.32 : 0.18);
   Color get homeTint => dark ? surface.withOpacity(0.35) : background;
+  Color get cellBorder => muted.withOpacity(dark ? 0.5 : 0.32);
 }
 
 class _BoardPainter extends CustomPainter {
@@ -278,7 +279,7 @@ class _BoardPainter extends CustomPainter {
     final spec = geometry.spec;
     final startSeats = <int, int>{0: 0, 13: 1, 26: 2, 39: 3};
 
-    final bg = Paint()..color = colors.surface;
+    final bg = Paint()..color = colors.background;
     canvas.drawRRect(
       RRect.fromRectAndRadius(Rect.fromLTWH(0, 0, side, side), const Radius.circular(14)),
       bg,
@@ -356,9 +357,9 @@ class _BoardPainter extends CustomPainter {
       canvas.drawRect(
         rect,
         Paint()
-          ..color = colors.border
+          ..color = colors.cellBorder
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
+          ..strokeWidth = 1.2,
       );
       if (safe && startSeat == null) {
         _paintStar(canvas, rect.center, cell * 0.24,
@@ -532,9 +533,9 @@ class _BoardPainter extends CustomPainter {
       canvas.drawRRect(
         rrect,
         Paint()
-          ..color = colors.border
+          ..color = colors.cellBorder
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
+          ..strokeWidth = 1.2,
       );
       if (safe && seatStart < 0) {
         _paintStar(canvas, center, side * 0.009, colors.muted);

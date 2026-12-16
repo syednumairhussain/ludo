@@ -174,7 +174,7 @@ class BoardGeometry {
   }
 
   /// Normalised diameter of a token relative to the board side.
-  double get tokenDiameter => isHex ? 0.037 : 0.052;
+  double get tokenDiameter => isHex ? 0.039 : 0.056;
 
   /// Normalised diameter of a board square.
   double get squareSize => isHex ? 0.038 : 0.052;

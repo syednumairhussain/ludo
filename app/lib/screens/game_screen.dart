@@ -1,4 +1,4 @@
-import 'dart:async';
+﻿import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../boards/ludo_board.dart';
 import '../core/api_client.dart';
 import '../core/app_state.dart';
-import '../core/theme.dart';
 import '../engine/types.dart';
 import '../game/game_controller.dart';
 import '../game/local_game_controller.dart';
@@ -163,7 +162,7 @@ class _GameScreenState extends State<GameScreen> {
             icon: const Icon(Icons.arrow_back),
             onPressed: _confirmLeave,
           ),
-          title: Text('${widget.mode.value} Player · Ludo'),
+          title: Text('${widget.mode.value} Player Â· Ludo'),
           actions: [
             if (controller?.isOnline == true)
               Padding(
@@ -179,7 +178,7 @@ class _GameScreenState extends State<GameScreen> {
           ],
         ),
         body: controller == null
-            ? const LoadingView(message: 'Setting up the board…')
+            ? const LoadingView(message: 'Setting up the boardâ€¦')
             : SafeArea(
                 child: Column(
                   children: [
@@ -190,12 +189,8 @@ class _GameScreenState extends State<GameScreen> {
                           : const SizedBox.shrink(),
                     ),
                     if (controller.ready) ...[
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
-                        child: _TurnHeader(controller: controller),
-                      ),
                       SizedBox(
-                        height: 74,
+                        height: 56,
                         child: _PlayerStrip(controller: controller),
                       ),
                     ],
@@ -203,9 +198,9 @@ class _GameScreenState extends State<GameScreen> {
                       child: controller.ready
                           ? Center(
                               child: Padding(
-                                padding: const EdgeInsets.fromLTRB(6, 4, 6, 4),
+                                padding: const EdgeInsets.fromLTRB(4, 4, 4, 4),
                                 child: ConstrainedBox(
-                                  constraints: const BoxConstraints(maxWidth: 620),
+                                  constraints: const BoxConstraints(maxWidth: 720),
                                   child: Container(
                                     decoration: BoxDecoration(
                                       borderRadius: BorderRadius.circular(18),
@@ -232,7 +227,7 @@ class _GameScreenState extends State<GameScreen> {
                                 ),
                               ),
                             )
-                          : LoadingView(message: controller.error ?? 'Joining the table…'),
+                          : LoadingView(message: controller.error ?? 'Joining the tableâ€¦'),
                     ),
                     if (controller.error != null)
                       _ErrorBar(message: controller.error!, onClose: controller.clearError),
@@ -241,78 +236,6 @@ class _GameScreenState extends State<GameScreen> {
                 ),
               ),
       ),
-    );
-  }
-}
-
-class _TurnHeader extends StatelessWidget {
-  const _TurnHeader({required this.controller});
-
-  final GameController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final state = controller.state;
-    final player = state.currentPlayer;
-    final seatColor = AppColors.parseHex(player.color);
-    final mine = controller.isMyTurn;
-
-    String subtitle;
-    if (state.phase == GamePhase.finished) {
-      subtitle = 'Game finished';
-    } else if (mine) {
-      subtitle = state.phase == GamePhase.roll ? 'Tap the dice to roll' : 'Choose a highlighted token';
-    } else if (player.isAI) {
-      subtitle = 'Thinking…';
-    } else if (!player.connected) {
-      subtitle = 'Reconnecting…';
-    } else {
-      subtitle = state.phase == GamePhase.roll ? 'Rolling the dice' : 'Choosing a move';
-    }
-
-    return Row(
-      children: [
-        Container(
-          width: 12,
-          height: 12,
-          decoration: BoxDecoration(color: seatColor, shape: BoxShape.circle),
-        ),
-        const SizedBox(width: 9),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                mine ? 'Your turn' : '${player.name}\'s turn',
-                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(
-                subtitle,
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurface.withOpacity(0.6),
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (state.sixStreak > 0)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-            decoration: BoxDecoration(
-              color: theme.colorScheme.surface,
-              borderRadius: BorderRadius.circular(6),
-              border: Border.all(color: theme.dividerColor),
-            ),
-            child: Text(
-              '${state.sixStreak} six${state.sixStreak == 1 ? '' : 'es'}',
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurface.withOpacity(0.65),
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-      ],
     );
   }
 }
@@ -327,7 +250,7 @@ class _PlayerStrip extends StatelessWidget {
     final state = controller.state;
     return ListView.separated(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 4),
       itemCount: state.players.length,
       separatorBuilder: (_, __) => const SizedBox(width: 8),
       itemBuilder: (context, index) {
@@ -363,7 +286,7 @@ class _ActionBar extends StatelessWidget {
     final finished = state.phase == GamePhase.finished;
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
       decoration: BoxDecoration(
         color: theme.scaffoldBackgroundColor,
         border: Border(top: BorderSide(color: theme.dividerColor)),
@@ -379,27 +302,13 @@ class _ActionBar extends StatelessWidget {
           ),
           const SizedBox(width: 16),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  finished
-                      ? 'Match complete'
-                      : controller.isMyTurn
-                          ? (state.phase == GamePhase.roll ? 'Your move' : 'Pick a token')
-                          : (state.currentPlayer.isAI ? 'Bot turn' : 'Opponent turn'),
-                  style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  _hint(controller),
-                  style: theme.textTheme.labelSmall?.copyWith(
-                    color: theme.colorScheme.onSurface.withOpacity(0.6),
-                    height: 1.3,
-                  ),
-                ),
-              ],
+            child: Text(
+              finished
+                  ? 'Match complete'
+                  : controller.isMyTurn
+                      ? (state.phase == GamePhase.roll ? 'Your turn' : 'Pick a token')
+                      : (state.currentPlayer.isAI ? 'Bot thinking' : 'Opponent turn'),
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
           ),
           IconButton(
@@ -410,19 +319,6 @@ class _ActionBar extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  String _hint(GameController controller) {
-    final state = controller.state;
-    if (state.phase == GamePhase.finished) return 'See the results for final rankings.';
-    if (controller.isOnline && controller.room == null) return 'Connected to the game server.';
-    if (controller.canRoll) return 'Three sixes in a row forfeits your turn.';
-    if (controller.isMyTurn) {
-      return '${controller.legalMoves.length} legal move${controller.legalMoves.length == 1 ? '' : 's'} available.';
-    }
-    return state.currentPlayer.isAI
-        ? 'The bot only uses legal moves.'
-        : 'Waiting for ${state.currentPlayer.name}.';
   }
 
   Future<void> _showOptions(BuildContext context) async {

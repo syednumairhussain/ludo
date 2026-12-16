@@ -131,16 +131,6 @@ class _DiceWidgetState extends State<DiceWidget> with SingleTickerProviderStateM
                       ),
               ),
             ),
-            if (enabled && !widget.busy) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Tap to roll',
-                style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
           ],
         ),
       ),
